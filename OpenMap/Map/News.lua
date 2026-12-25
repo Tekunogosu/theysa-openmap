@@ -24,7 +24,7 @@ local GOLD = { 1, 0.82, 0 }
 -- (Morpheus has the Latin alphabet only: the client's own font in Korean, Chinese and Russian)
 local NON_LATIN = { koKR = true, zhCN = true, zhTW = true, ruRU = true }
 local TITLE_FONT = NON_LATIN[GetLocale and GetLocale() or ""] and STANDARD_TEXT_FONT or "Fonts\\MORPHEUS.TTF"
-local URL = "https://github.com/openmap-world/openmap"
+local URL = "https://github.com/Tekunogosu/theysa-openmap"
 local SUPPORT_URL = "https://ko-fi.com/jigrobbulus"   -- (the credits' foot: where to support it)
 local MONTHS = { "January", "February", "March", "April", "May", "June", "July", "August", "September",
 	"October", "November", "December" }

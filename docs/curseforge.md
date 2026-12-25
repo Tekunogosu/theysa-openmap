@@ -2,7 +2,7 @@
 
 **OpenMap is an open-source, seamless world map addon for WoW Forever that keeps the original Vanilla art style.** Zoom and pan across the whole world map with a truly open-source, community-built map addon.
 
-The project is fully open source on [GitHub](https://github.com/openmap-world/openmap). Help us build it as a community into the best world map, while staying true to the classic spirit.
+The project is fully open source on [GitHub](https://github.com/Tekunogosu/theysa-openmap). Help us build it as a community into the best world map, while staying true to the classic spirit.
 
 There are already a bunch of map addons for Forever, and some of them are great. What I couldn't find was one that's seamless (lets you zoom and pan through the entire world), open source, and keeps the map looking like Blizzard's original map.
 
@@ -30,7 +30,7 @@ Every map and icon OpenMap uses is Blizzard's own art, loaded from the game. The
 
 ## It's open source
 
-The code lives on GitHub: **[openmap-world/openmap](https://github.com/openmap-world/openmap)**
+The code lives on GitHub: **[Tekunogosu/theysa-openmap](https://github.com/Tekunogosu/theysa-openmap)**
 
 I'd love help making this the best map addon for Forever. Bug reports, ideas, code and fixes are all welcome. The map is tricky to get looking right everywhere, so even a screenshot of a spot that looks off really helps. There's a "Report a problem" button right on the map: draw on the spot (a dungeon's map too), add a note, and post the code in a comment here.
 
