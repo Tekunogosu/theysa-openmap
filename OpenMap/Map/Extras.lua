@@ -296,11 +296,9 @@ local function FishingRank()
 	if now - fishing.at < 3 then return fishing.name, fishing.rank end
 	fishing.at, fishing.rank = now, nil
 	-- (WoW Forever: the skill by its ID, C_SkillInfo; the older clients' skill lines by name else)
-	local byID = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID
-	local ok, info = false, nil
-	if byID then ok, info = pcall(byID, FISHING_SKILL) end
-	if ok and type(info) == "table" and type(info.rank) == "number" and info.rank > 0 then
-		fishing.name, fishing.rank = info.name, info.rank
+	local skillName, skillRank = ns.Safe.Skill(FISHING_SKILL)
+	if skillRank then
+		fishing.name, fishing.rank = skillName, skillRank
 		return fishing.name, fishing.rank
 	end
 	local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(FISHING_SPELL)

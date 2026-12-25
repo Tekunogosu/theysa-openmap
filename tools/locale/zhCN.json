@@ -649,7 +649,11 @@
  "Herbs": "草药",
  "Ore veins": "矿脉",
  "Fishing pools": "鱼群",
- "Where you've gathered": "你采集过的地方",
+ "Resource nodes": "资源点",
+ "Show resource nodes": "显示资源点",
+ "Only the zone you're in": "仅当前区域",
+ "Only my professions": "仅我的专业",
+ "No Herbalism, Mining or Fishing found on this character: nothing changed.": "此角色没有草药学、采矿或钓鱼技能：未做更改。",
  "Times gathered here: %d": "在此采集次数：%d",
  "Fishing pool added to the map: %s": "已将鱼群添加到地图：%s"
 }

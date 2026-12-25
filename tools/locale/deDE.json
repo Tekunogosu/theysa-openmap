@@ -649,7 +649,11 @@
  "Herbs": "Kräuter",
  "Ore veins": "Erzvorkommen",
  "Fishing pools": "Fischschwärme",
- "Where you've gathered": "Wo Ihr gesammelt habt",
+ "Resource nodes": "Rohstoffvorkommen",
+ "Show resource nodes": "Rohstoffvorkommen anzeigen",
+ "Only the zone you're in": "Nur Eure aktuelle Zone",
+ "Only my professions": "Nur meine Berufe",
+ "No Herbalism, Mining or Fishing found on this character: nothing changed.": "Kräuterkunde, Bergbau oder Angeln wurde bei diesem Charakter nicht gefunden: nichts geändert.",
  "Times gathered here: %d": "Hier gesammelt: %d-mal",
  "Fishing pool added to the map: %s": "Fischschwarm auf der Karte vermerkt: %s"
 }

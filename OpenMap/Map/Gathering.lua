@@ -5,7 +5,8 @@
 --   pools        the game never says a catch came from a pool: its loot's source is the bobber, as in
 --                open water. So a catch counts as a pool's when you moused over one shortly before the cast
 --                or during it, and is marked where the bobber lands, about CAST_REACH ahead of you
--- Each kind is a pin set, made the first time it shows; a new spot adds its own pin only.
+-- Each kind is a pin set, made the first time it shows; a new spot adds its own pin only. With "Only the zone
+-- you're in" the sets have that zone's spots alone, and are made again once you're in another.
 -- WoW Forever's toc only.
 --------------------------------------------------------------------------------
 
@@ -28,18 +29,21 @@ local function Icon(name)
 	return { texture = "Interface\\Icons\\" .. name, coords = { 0.08, 0.92, 0.08, 0.92 }, size = 16 }
 end
 
+-- skill: its skill line's ID
 -- near: yards within which a gathering is a known spot's (you stand on any side of a node; a pool's place is a guess)
 local KINDS = {
-	{ key = "herb", name = L["Herbs"], near = 12, look = Icon("Trade_Herbalism"), subclass = 9 },
-	{ key = "ore", name = L["Ore veins"], near = 12, look = Icon("Trade_Mining"), subclass = 7 },
-	{ key = "fish", name = L["Fishing pools"], near = 25, look = Icon("Trade_Fishing") },
+	{ key = "herb", name = L["Herbs"], near = 12, look = Icon("Trade_Herbalism"), subclass = 9, skill = 182 },
+	{ key = "ore", name = L["Ore veins"], near = 12, look = Icon("Trade_Mining"), subclass = 7, skill = 186 },
+	{ key = "fish", name = L["Fishing pools"], near = 25, look = Icon("Trade_Fishing"), skill = 356 },
 }
 mod.GATHERING = KINDS
 local byKey = {}
 for _, k in ipairs(KINDS) do byKey[k.key] = k end
 
-mod.defaults.gathered = {}      -- continent -> { { kind, id, name, icon, x, y, n, count, last, pools }, ... } (x, y: UnitPosition's yards)
+mod.defaults.gathered = {}      -- continent -> { { kind, id, name, icon, x, y, n, count, last, pools, zone }, ... } (x, y: UnitPosition's yards)
 mod.defaults.gathering = { herb = true, ore = true, fish = true }
+mod.defaults.gatheringOn = true     -- any of them at all (the button on the map)
+mod.defaults.gatheringHere = true   -- only the zone you're in
 
 --------------------------------------------------------------------------------
 -- The spots
@@ -59,7 +63,7 @@ local function Nearest(list, kind, x, y, id, name)
 	return best
 end
 
-local Draw                      -- (below)
+local Draw, PlayerZone          -- (below)
 
 -- one gathering at a place: the spot it belongs to, and whether that's a new one
 local function Record(kind, cont, x, y, id, name, icon)
@@ -78,6 +82,7 @@ local function Record(kind, cont, x, y, id, name, icon)
 		if now - spot.last > SAME_VISIT then spot.count = spot.count + 1 end
 	end
 	spot.name, spot.icon, spot.last = name, icon or spot.icon, now
+	spot.zone = PlayerZone() or spot.zone
 	if kind == "fish" then
 		spot.pools = spot.pools or {}
 		spot.pools[name] = true
@@ -99,6 +104,38 @@ end
 --------------------------------------------------------------------------------
 -- On the map
 --------------------------------------------------------------------------------
+
+local WORLD_ZONE = Enum.UIMapType and Enum.UIMapType.Zone or 3
+local onlyZone = false          -- the zone the sets are made for (0: none known yet); false: every zone
+local lastZone                  -- the zone you were last in, kept inside a dungeon
+
+-- a city's spots are its zone's: they're one place to a gatherer
+local function ZoneOf(mapID)
+	return ns.MapCityZones and ns.MapCityZones[mapID] or mapID
+end
+
+-- the zone you're in, as the game has it (a cave's or another small map's is the zone round it); nil in an instance
+PlayerZone = function()
+	if Safe.Call(IsInInstance) ~= false then return end
+	local mapID = Safe.Value(Safe.Call(C_Map.GetBestMapForUnit, "player"))
+	for _ = 1, 5 do
+		local info = mapID and Safe.Call(C_Map.GetMapInfo, mapID)
+		if not info then return end
+		if info.mapType <= WORLD_ZONE then return ZoneOf(mapID) end
+		mapID = info.parentMapID
+	end
+end
+
+-- a spot's zone: where you were when you gathered it, else (one saved before that was kept) the map's at its place
+local zoneAt = setmetatable({}, { __mode = "k" })
+local function SpotZone(spot, u, v)
+	if spot.zone then return spot.zone end
+	if not zoneAt[spot] then
+		local chain = S.ChainAt(u, v)
+		zoneAt[spot] = ZoneOf(chain[#chain])
+	end
+	return zoneAt[spot]
+end
 
 local looks = {}                -- an item's icon -> its look
 
@@ -140,6 +177,7 @@ Draw = function(cont, spot)
 	if pinOf[spot] then S.RemovePin(set, pinOf[spot]) pinOf[spot] = nil end
 	local u, v = S.FromYards(cont, spot.x, spot.y)
 	if not u then return end                       -- (a continent that isn't on the stitched world)
+	if onlyZone and SpotZone(spot, u, v) ~= onlyZone then return end
 	local pin = S.AddPin(set, u, v, SpotLook(spot), spot)
 	pin.gatherCont = cont
 	pin.OnClick = PinClick
@@ -148,14 +186,24 @@ Draw = function(cont, spot)
 	pinOf[spot] = pin
 end
 
--- shows / hides each kind
+-- shows / hides each kind; made again if the zone they're for isn't the one now
 function mod:RefreshGathering()
 	if not S.IsBuilt() then return end
+	lastZone = PlayerZone() or lastZone
+	local zone = mod.db.gatheringHere and (lastZone or 0)
+	local remake = zone ~= onlyZone
+	onlyZone = zone
 	for _, k in ipairs(KINDS) do
 		local key = "gather_" .. k.key
 		local set = S.GetPinSet(key)
-		if not set then
-			set = S.PinSet(key, SHOW_FROM, 1)
+		if set and remake then
+			S.ClearPinSet(set)
+			for spot in pairs(pinOf) do
+				if spot.kind == k.key then pinOf[spot] = nil end
+			end
+		end
+		if not set or remake then
+			set = set or S.PinSet(key, SHOW_FROM, 1)
 			set.build = function()
 				for cont, list in pairs(mod.db.gathered) do
 					for _, spot in ipairs(list) do
@@ -164,8 +212,24 @@ function mod:RefreshGathering()
 				end
 			end
 		end
-		S.SetPinSetOn(set, mod.db.gathering[k.key])
+		S.SetPinSetOn(set, mod.db.gatheringOn and mod.db.gathering[k.key])
 	end
+end
+
+-- the kinds this character has the skill for on, the others off (one with none of them: left as they are)
+function mod:GatheringByProfession()
+	local has, any = {}, false
+	for _, k in ipairs(KINDS) do
+		local _, rank = Safe.Skill(k.skill)
+		has[k.key] = rank ~= nil
+		any = any or has[k.key]
+	end
+	if not any then
+		ns:Print(L["No Herbalism, Mining or Fishing found on this character: nothing changed."])
+		return
+	end
+	for key, on in pairs(has) do mod.db.gathering[key] = on end
+	mod:RefreshGathering()
 end
 
 --------------------------------------------------------------------------------
@@ -320,6 +384,13 @@ function mod:SetupGathering()
 	ns.RegisterEvent(owner, "UNIT_SPELLCAST_SENT", CastSent)
 	ns.RegisterEvent(owner, "LOOT_READY", Looted)
 	ns.RegisterEvent(owner, "LOOT_OPENED", Looted)
+	-- (into another zone: with the map closed, at its next opening)
+	local function Moved()
+		if mod.db.gatheringHere and WorldMapFrame:IsShown() then mod:RefreshGathering() end
+	end
+	ns.RegisterEvent(owner, "ZONE_CHANGED_NEW_AREA", Moved)
+	ns.RegisterEvent(owner, "ZONE_CHANGED", Moved)
+	WorldMapFrame:HookScript("OnShow", Moved)
 	if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum.TooltipDataType then
 		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Object, ObjectTooltip)
 		GameTooltip:HookScript("OnTooltipCleared", TooltipCleared)

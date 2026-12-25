@@ -23,6 +23,7 @@ d.menuTab = "show"              -- the checklist's tab (TABS)
 d.favorites = {}                -- action and row ids, in the order they were starred: a button each on the map
 d.trayOpen = true               -- the favourites' row shown (the arrow beside the OpenMap button folds it)
 d.trayStarted = false           -- the first favourites given, once (a fresh install's, or one with none yet)
+d.gatherTray = false            -- the resource nodes' button given, once
 d.tabRail = true                -- the OpenMap button and the favourites as tabs at the window's edge (off: a row in its bottom-left corner)
 d.mapButtons = true             -- the OpenMap button and the favourites on the map at all (off: none; /openmap opens the menu)
 local TRAY_START = { "find", "pin", "quill" }
@@ -230,7 +231,7 @@ local TABS = {
 }
 
 -- the checklist: { header, tab = } or { label, get, set, id = a name for it that doesn't change
--- (favourites), icon = }
+-- (favourites), icon = }; press = true: a button that calls set, no box to tick
 local function Rows()
 	local db = mod.db
 	local function opt(key) return function() return db[key] end, function(v) db[key] = v mod:Refresh() end end
@@ -300,11 +301,17 @@ local function Rows()
 			function(v) db.entranceClick = v and "journal" or "map" if ns.NotifyOptions then ns.NotifyOptions() end end)
 	end
 	if mod.GATHERING then                       -- (Gathering.lua: WoW Forever's toc loads it, retail's doesn't)
-		rows[#rows + 1] = { L["Where you've gathered"] }
+		rows[#rows + 1] = { L["Resource nodes"] }
+		local function gather(label, key, icon)
+			return row(label, key, icon, function() return db[key] end, function(v) db[key] = v mod:RefreshGathering() end)
+		end
+		rows[#rows + 1] = gather(L["Show resource nodes"], "gatheringOn", Icon("INV_Misc_Flower_02"))
 		for _, k in ipairs(mod.GATHERING) do
 			rows[#rows + 1] = row(k.name, "gathering." .. k.key, k.look,
 				function() return db.gathering[k.key] end, function(v) db.gathering[k.key] = v mod:RefreshGathering() end)
 		end
+		rows[#rows + 1] = { L["Only my professions"], function() return false end, function() mod:GatheringByProfession() end, press = true }
+		rows[#rows + 1] = gather(L["Only the zone you're in"], "gatheringHere", Icon("INV_Misc_Map_01"))
 	end
 	-- (they all come from Questie's NPC database, or one like it another addon gives: without, only the
 	-- heading, saying so; a client may have none of it at all, retail: Client.lua)
@@ -1082,7 +1089,7 @@ Fill = function()
 	checks.boxes = checks.boxes or {}
 	for _, it in ipairs(checks.heads) do it:Hide() it.rule:Hide() end
 	-- (a row's icon, frame and label are the list's, not its box's: hidden with it, or another tab's show through)
-	for _, it in ipairs(checks.boxes) do it:Hide() it.hit:Hide() it.star:Hide() it.icon:Hide() it.over:Hide() it.border:Hide() it.label:Hide() it.note:Hide() end
+	for _, it in ipairs(checks.boxes) do it:Hide() it.hit:Hide() it.star:Hide() it.icon:Hide() it.over:Hide() it.border:Hide() it.label:Hide() it.note:Hide() if it.press then it.press:Hide() end end
 	local nh, nb, tallest = 0, 0, 0
 	for col = 1, 2 do
 		local y = 0
@@ -1161,6 +1168,19 @@ Fill = function()
 				it.star:SetShown(row.id ~= nil)
 				it:Show()
 				it.hit:Show()
+				if row.press then                 -- (the button in place of the line's box, icon and label)
+					if not it.press then
+						it.press = CreateFrame("Button", nil, checks, "UIPanelButtonTemplate")
+						it.press:SetHeight(ROW_H)
+						it.press:SetScript("OnClick", function() it.row[3]() Fill() RefreshFavorites() end)
+					end
+					it:Hide() it.hit:Hide() it.icon:Hide() it.over:Hide() it.border:Hide() it.label:Hide()
+					it.press:SetText(row[1])
+					it.press:SetWidth(math.min(COL - 20, (it.label:GetStringWidth() or 120) + 40))
+					it.press:ClearAllPoints()
+					it.press:SetPoint("TOPLEFT", x0, y - 1)
+					it.press:Show()
+				end
 				y = y - lineH - noteH
 			end
 		end
@@ -1404,6 +1424,10 @@ function mod:SetupPanel(worldMap)
 	if not mod.db.trayStarted then
 		mod.db.trayStarted = true
 		if #mod.db.favorites == 0 then for _, id in ipairs(TRAY_START) do tinsert(mod.db.favorites, id) end end
+	end
+	if mod.GATHERING and not mod.db.gatherTray then
+		mod.db.gatherTray = true
+		if not IsFavorite("gatheringOn") then SetFavorite("gatheringOn", true) end
 	end
 	trayArrow = CreateFrame("Button", nil, map)
 	trayArrow:SetSize(20, FAV)

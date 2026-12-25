@@ -73,6 +73,15 @@ function Safe.PlayerPos(mapID)
 	return id
 end
 
+-- one of the character's skills by its skill line's ID: its name in the game's language and the rank in it;
+-- nil where it isn't learned, or on a client that can't be asked by ID
+function Safe.Skill(id)
+	local info = Safe.Call(C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID, id)
+	if type(info) ~= "table" then return end
+	local rank = Safe.Value(info.rank)
+	if type(rank) == "number" and rank > 0 then return Safe.Value(info.name), rank end
+end
+
 -- a plain number that's neither NaN nor infinite (a view worked out while the map is 0 px across
 -- divides by zero: one such view put into the map left it blank until a reload, #260 #261)
 function Safe.Finite(...)

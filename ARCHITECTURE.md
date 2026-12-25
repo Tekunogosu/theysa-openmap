@@ -276,7 +276,8 @@ Fed the view (centre, half extents, zoom) on every pan and zoom (`S.SetView`):
 - `Gathering.lua`: herbs, ore veins and fishing pools where you've gathered them (`OpenMapDB`, every character's;
   nothing shipped). A gathering cast followed by loot from a world object marks where you stand. The game gives
   every catch the bobber as its source, so a pool is one whose world tooltip showed from shortly before the cast on,
-  marked about where the bobber lands.
+  marked about where the bobber lands. With `gatheringHere` (on by default) the pin sets hold only your zone's
+  spots, and are made again when the map is next up in another zone.
 - `Dungeons.lua`: the dungeon and raid entrances (`Data/Places.lua`; Stitch.lua's pin set asks
   `S.BuildDungeonPins`), each with its level range in the game's quest colours for you
   (`mod.LevelColor`, Extras.lua). Click one for Blizzard's map of it in the same window (several at

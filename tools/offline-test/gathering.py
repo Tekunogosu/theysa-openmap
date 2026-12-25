@@ -30,7 +30,17 @@ GetNumLootItems = function() return LOOT and #LOOT[2] or 0 end
 GetLootSourceInfo = function() return LOOT[1], 1 end
 GetLootSlotLink = function(slot) return LOOT[2][slot] end
 C_Item = { GetItemInfoInstant = function(i) return 1, "", "", "", i[1], i[2], i[3] end }
-Enum = { TooltipDataType = { Item = 0, Object = 4 } }
+Enum = { TooltipDataType = { Item = 0, Object = 4 }, UIMapType = { World = 1, Continent = 2, Zone = 3, Dungeon = 4, Micro = 5 } }
+-- zones 10 and 20 (x under and over 1000 yards), a cave (11) in 10, and a city (12) in it
+ZONE = 10
+C_Map = {
+	GetBestMapForUnit = function() return ZONE end,
+	GetMapInfo = function(id) return { mapID = id, mapType = id == 11 and 5 or 3, parentMapID = id == 11 and 10 or 1 } end,
+}
+-- the skills the character has: line -> rank
+SKILLS = {}
+C_SkillInfo = { GetSkillLineInfoByID = function(id) return SKILLS[id] and { name = "Skill", rank = SKILLS[id] } end }
+WorldMapFrame:Show()
 posts = {}
 TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn) posts[kind] = fn end }
 GameTooltip = CreateFrame("Frame")
@@ -52,6 +62,8 @@ function S.SetPinSetOn(set, on)
 	if on and SHOWING and set.build then local build = set.build set.build = nil build(set) end
 end
 function S.FromYards(cont, x, y) if cont < 2 then return x / 1000, y / 1000 end end
+function S.ChainAt(u) return { 0, 1, u < 1 and 10 or 20 } end
+function S.ClearPinSet(set) for i = #set.pins, 1, -1 do set.pins[i] = nil end end
 function S.AddPin(set, u, v, look, data)
 	local pin = CreateFrame("Frame")
 	pin.u, pin.v, pin.look, pin.data = u, v, look, data
@@ -94,7 +106,7 @@ class GatheringTests(unittest.TestCase):
         run((HERE / "stub.lua").read_text(encoding="utf-8"))
         run(GAME)
         run(before)
-        run("ns = { Client = 'Forever' }")
+        run("ns = { Client = 'Forever', MapCityZones = { [12] = 10 } }")
         load = self.lua.eval("function(src, name) assert(loadstring(src, name))('OpenMap', ns) end")
         load((ROOT / "Core.lua").read_text(encoding="utf-8"), "Core.lua")
         run(START + "ns:NewModule('worldmap', {})")
@@ -233,6 +245,76 @@ class GatheringTests(unittest.TestCase):
         """)
         self.assertEqual(self.get("table.concat(lines, '|')"),
                          "Firefin Snapper School|Oily Blackmouth School|Times gathered here: 1|Alt-click: delete it")
+
+    TWO_ZONES = """SAVED = { worldmap = { gathered = { [0] = {
+        { kind = "herb", id = 1618, name = "Peacebloom", x = 5, y = 6, n = 1, count = 1, last = 1 },
+        { kind = "herb", id = 1618, name = "Peacebloom", x = 1500, y = 6, n = 1, count = 1, last = 1 },
+        { kind = "ore", id = 1731, name = "Copper Vein", x = 1600, y = 6, n = 1, count = 1, last = 1 } } } } }"""
+
+    def pins(self):
+        return tuple(self.get(f"#Pins('{k}')") for k in ("herb", "ore", "fish"))
+
+    def test_one_switch_for_them_all(self):
+        self.run_lua("Gather(2366, 'Peacebloom', 1618, HERB) mod.db.gatheringOn = false mod:RefreshGathering()")
+        self.assertFalse(self.get("sets.gather_herb.on or sets.gather_ore.on or sets.gather_fish.on"))
+        self.run_lua("mod.db.gathering.ore = false mod.db.gatheringOn = true mod:RefreshGathering()")
+        self.assertTrue(self.get("sets.gather_herb.on and not sets.gather_ore.on and sets.gather_fish.on"))
+        self.assertEqual(self.pins(), (1, 0, 0))
+
+    def test_only_the_zone_you_are_in(self):
+        self.start(self.TWO_ZONES)
+        self.assertEqual(self.pins(), (1, 0, 0))
+        self.run_lua("ZONE = 20 FireEvent('ZONE_CHANGED_NEW_AREA')")
+        self.assertEqual(self.pins(), (1, 1, 0))
+        self.assertEqual(self.get("Pins('herb')[1].data.x"), 1500)
+        self.run_lua("mod.db.gatheringHere = false mod:RefreshGathering()")
+        self.assertEqual(self.pins(), (2, 1, 0))
+        self.run_lua("mod.db.gatheringHere = true mod:RefreshGathering()")
+        self.assertEqual(self.pins(), (1, 1, 0))
+
+    def test_a_cave_and_a_city_are_their_zone(self):
+        for zone in (11, 12):
+            self.start(self.TWO_ZONES + f" ZONE = {zone}")
+            self.assertEqual(self.pins(), (1, 0, 0))
+
+    def test_a_dungeon_keeps_the_zone_you_came_from(self):
+        self.start(self.TWO_ZONES)
+        self.run_lua("INSTANCE, ZONE = true, 20 FireEvent('ZONE_CHANGED_NEW_AREA')")
+        self.assertEqual(self.pins(), (1, 0, 0))
+
+    def test_a_zone_entered_with_the_map_closed(self):
+        self.start(self.TWO_ZONES)
+        self.run_lua("WorldMapFrame:Hide() ZONE = 20 FireEvent('ZONE_CHANGED_NEW_AREA')")
+        self.assertEqual(self.pins(), (1, 0, 0))                     # (left till it opens)
+        self.run_lua("WorldMapFrame:Show()")
+        self.assertEqual(self.pins(), (1, 1, 0))
+
+    def test_no_pins_made_while_off(self):
+        self.start(self.TWO_ZONES)
+        self.run_lua("SHOWING = false ZONE = 20 mod:RefreshGathering()")
+        self.assertEqual(self.pins(), (0, 0, 0))
+
+    def test_gathered_and_deleted_after_a_zone_change(self):
+        self.start(self.TWO_ZONES)
+        self.run_lua("ZONE = 20 FireEvent('ZONE_CHANGED_NEW_AREA') PLACE[1] = 990 Gather(2366, 'Silverleaf', 1617, HERB)")
+        self.assertEqual(self.pins(), (2, 1, 0))                     # (its zone is the one you stood in, not the map's at its place)
+        self.run_lua("ALT = true for _, p in ipairs(Pins('herb')) do if p.data.id == 1617 then p:OnClick() break end end")
+        self.assertEqual(self.pins(), (1, 1, 0))
+        self.run_lua("ZONE = 10 FireEvent('ZONE_CHANGED_NEW_AREA')")
+        self.assertEqual(self.pins(), (1, 0, 0))
+
+    def test_only_your_professions(self):
+        self.run_lua("SKILLS = { [182] = 75, [356] = 1, [186] = 0 } mod:GatheringByProfession()")
+        self.assertTrue(self.get("mod.db.gathering.herb and mod.db.gathering.fish and not mod.db.gathering.ore"))
+        self.assertTrue(self.get("sets.gather_herb.on and not sets.gather_ore.on"))
+        self.assertEqual(self.get("#said"), 0)
+
+    def test_no_profession_found_changes_nothing(self):
+        for skills in ("SKILLS = {}", "C_SkillInfo = nil", "C_SkillInfo.GetSkillLineInfoByID = function() error('no') end"):
+            self.start()
+            self.run_lua("mod.db.gathering.ore = false " + skills + " mod:GatheringByProfession()")
+            self.assertTrue(self.get("mod.db.gathering.herb and mod.db.gathering.fish and not mod.db.gathering.ore"))
+            self.assertEqual(self.get("#said"), 1)
 
 
 if __name__ == "__main__":

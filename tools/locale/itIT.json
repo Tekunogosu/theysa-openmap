@@ -649,7 +649,11 @@
  "Herbs": "Erbe",
  "Ore veins": "Vene di minerale",
  "Fishing pools": "Banchi di pesci",
- "Where you've gathered": "Dove hai raccolto",
+ "Resource nodes": "Nodi di risorse",
+ "Show resource nodes": "Mostra nodi di risorse",
+ "Only the zone you're in": "Solo la zona in cui ti trovi",
+ "Only my professions": "Solo le mie professioni",
+ "No Herbalism, Mining or Fishing found on this character: nothing changed.": "Erbalismo, Estrazione o Pesca non trovati su questo personaggio: nessuna modifica.",
  "Times gathered here: %d": "Raccolte qui: %d",
  "Fishing pool added to the map: %s": "Banco di pesci aggiunto alla mappa: %s"
 }

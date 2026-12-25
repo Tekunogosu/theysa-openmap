@@ -649,7 +649,11 @@
  "Herbs": "Ervas",
  "Ore veins": "Veios de minério",
  "Fishing pools": "Cardumes",
- "Where you've gathered": "Onde você coletou",
+ "Resource nodes": "Pontos de coleta",
+ "Show resource nodes": "Mostrar pontos de coleta",
+ "Only the zone you're in": "Só a zona em que você está",
+ "Only my professions": "Só as minhas profissões",
+ "No Herbalism, Mining or Fishing found on this character: nothing changed.": "Este personagem não tem Herborismo, Mineração nem Pesca: nada mudou.",
  "Times gathered here: %d": "Coletas aqui: %d",
  "Fishing pool added to the map: %s": "Cardume adicionado ao mapa: %s"
 }

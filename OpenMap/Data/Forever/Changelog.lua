@@ -5,7 +5,8 @@ local _, ns = ...
 
 ns.MapChangelog = {
 	{ version = "Unreleased", date = "", heads = { [1] = "New", }, items = {
-		"|cff6e2c0aHerbs, ore veins and fishing pools where you've gathered them|r: gather a herb or mine a vein and its icon stays on the map, for all your characters. The game doesn't say when a catch came from a pool, so move the mouse over the pool shortly before you cast, or while you fish: the pool is then marked about where your bobber landed. Each of the three has its switch in the map's menu, under \"Where you've gathered\", and Alt-click deletes a spot.",
+		"|cff6e2c0aHerbs, ore veins and fishing pools where you've gathered them|r: gather a herb or mine a vein and its icon stays on the map, for all your characters. The game doesn't say when a catch came from a pool, so move the mouse over the pool shortly before you cast, or while you fish: the pool is then marked about where your bobber landed. Alt-click deletes a spot.",
+		"|cff6e2c0aChoose which resource nodes show|r: a button on the map hides or shows them all. In the map's menu, under \"Resource nodes\", herbs, ore veins and fishing pools each have a switch, and \"Only my professions\" picks the ones this character has the skill for. Only the zone you're in shows its nodes; untick \"Only the zone you're in\" for every zone's.",
 	} },
 	{ version = "v0.8.19.2", date = "2026-12-16", heads = { [1] = "Fixed", }, items = {
 		"|cff6e2c0aWith Questie's next version, OpenMap leaves Questie's own icons alone|r (#773, asked by Logonz of Questie): it goes only through the API Questie gives map addons. Questie's icons stay on the usual map. The map in a fight and the controller's map won't show them with that version, until Questie has a way to offer them there. With the Questie you have now they show on every map, as before.",

@@ -7,8 +7,11 @@
 - **Herbs, ore veins and fishing pools where you've gathered them**: gather a herb or mine a vein and its
   icon stays on the map, for all your characters. The game doesn't say when a catch came from a pool, so move the
   mouse over the pool shortly before you cast, or while you fish: the pool is then marked about where your bobber
-  landed. Each of the three has its switch in the map's menu, under "Where you've gathered", and Alt-click deletes
-  a spot.
+  landed. Alt-click deletes a spot.
+- **Choose which resource nodes show**: a button on the map hides or shows them all. In the map's menu, under
+  "Resource nodes", herbs, ore veins and fishing pools each have a switch, and "Only my professions" picks the ones
+  this character has the skill for. Only the zone you're in shows its nodes; untick "Only the zone you're in" for
+  every zone's.
 
 ## v0.8.19.2 (2026-12-16)
 

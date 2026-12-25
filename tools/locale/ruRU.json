@@ -649,7 +649,11 @@
  "Herbs": "Травы",
  "Ore veins": "Рудные жилы",
  "Fishing pools": "Косяки рыбы",
- "Where you've gathered": "Где вы собирали",
+ "Resource nodes": "Месторождения ресурсов",
+ "Show resource nodes": "Показывать месторождения",
+ "Only the zone you're in": "Только текущая зона",
+ "Only my professions": "Только мои профессии",
+ "No Herbalism, Mining or Fishing found on this character: nothing changed.": "У этого персонажа нет травничества, горного дела или рыбной ловли: ничего не изменено.",
  "Times gathered here: %d": "Собрано здесь, раз: %d",
  "Fishing pool added to the map: %s": "Косяк рыбы отмечен на карте: %s"
 }

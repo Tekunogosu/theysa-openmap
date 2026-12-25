@@ -649,7 +649,11 @@
  "Herbs": "약초",
  "Ore veins": "광맥",
  "Fishing pools": "물고기 떼",
- "Where you've gathered": "채집한 곳",
+ "Resource nodes": "자원 지점",
+ "Show resource nodes": "자원 지점 표시",
+ "Only the zone you're in": "현재 지역만",
+ "Only my professions": "내 전문 기술만",
+ "No Herbalism, Mining or Fishing found on this character: nothing changed.": "이 캐릭터에게 약초채집, 채광, 낚시 기술이 없어 변경하지 않았습니다.",
  "Times gathered here: %d": "이곳에서 채집한 횟수: %d",
  "Fishing pool added to the map: %s": "지도에 물고기 떼 추가: %s"
 }
