@@ -299,6 +299,13 @@ local function Rows()
 			function() return db.entranceClick == "journal" end,
 			function(v) db.entranceClick = v and "journal" or "map" if ns.NotifyOptions then ns.NotifyOptions() end end)
 	end
+	if mod.GATHERING then                       -- (Gathering.lua: WoW Forever's toc loads it, retail's doesn't)
+		rows[#rows + 1] = { L["Where you've gathered"] }
+		for _, k in ipairs(mod.GATHERING) do
+			rows[#rows + 1] = row(k.name, "gathering." .. k.key, k.look,
+				function() return db.gathering[k.key] end, function(v) db.gathering[k.key] = v mod:RefreshGathering() end)
+		end
+	end
 	-- (they all come from Questie's NPC database, or one like it another addon gives: without, only the
 	-- heading, saying so; a client may have none of it at all, retail: Client.lua)
 	local client = ns.ClientMaps or {}

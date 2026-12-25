@@ -13,3 +13,5 @@ __pycache__/
 /dist/
 # gap regions exported for painting (tools/map-preview/gapregions.py): regenerate, don't commit
 /art/drawn/gaps/source/
+# where scripts/install.sh puts the addon on this computer
+/.addons-dir

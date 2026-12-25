@@ -2314,6 +2314,7 @@ local function Setup()
 	Timed("Extras", mod.SetupExtras, mod, map)
 	Timed("Flights", mod.SetupFlights, mod)
 	if mod.SetupTownsfolk then mod:SetupTownsfolk(map) end
+	if mod.SetupGathering then mod:SetupGathering() end
 	-- map closed: the world-wide re-grade waits for the next opening
 	-- (dirty from the start: the map is built at login, maybe before the game has sent what you explored)
 	local exploredDirty, citiesDirty = true, false
@@ -2683,6 +2684,7 @@ function mod:Refresh()
 	ApplyZoom()
 	if self.RefreshExtras then self.RefreshExtras() end
 	if self.RefreshTownsfolk then self:RefreshTownsfolk() end
+	if self.RefreshGathering then self:RefreshGathering() end
 	if self.RefreshQuests then self:RefreshQuests() end
 	if self.RefreshDungeonCard then self.RefreshDungeonCard() end
 	if self.RefreshSketch then self.RefreshSketch() end

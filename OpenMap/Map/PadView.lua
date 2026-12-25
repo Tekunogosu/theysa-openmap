@@ -909,6 +909,7 @@ local function Look()
 	if mod.RefreshFlightsFound then pcall(mod.RefreshFlightsFound) end
 	-- Questie's townsfolk and rares (Townsfolk.lua's: the kinds Options have on, built the first time)
 	if mod.RefreshTownsfolk then pcall(mod.RefreshTownsfolk, mod) end
+	if mod.RefreshGathering then pcall(mod.RefreshGathering, mod) end
 end
 
 local function Fail(why)
@@ -1328,6 +1329,7 @@ local function Setup()
 	map:HookScript("OnShow", Show)
 	map:HookScript("OnHide", Hide)
 	if mod.SetupTownsfolk then mod:SetupTownsfolk(map) end
+	if mod.SetupGathering then mod:SetupGathering() end
 	-- A and X: after Blizzard's own (GamepadMapClick, GamepadMapUp) on its map underneath
 	if map.NavigateToGamepadCursor then
 		hooksecurefunc(map, "NavigateToGamepadCursor", function() if view:IsShown() then Step(true) end end)

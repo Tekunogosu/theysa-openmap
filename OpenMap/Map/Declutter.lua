@@ -35,7 +35,9 @@ local RANK = { waypoint = 100, ping = 100, group = 95, friends = 95, userpins = 
 local FOREIGN = 85              -- other addons' icons: over OpenMap's quests' own
 local NEVER = { waypoint = true, ping = true, group = true, friends = true, userpins = true, notes = true }
 local SKIP = { route = true, routes = true, questiepaths = true, sketch = true, sketchLive = true,
-	friendzones = true, exploreCount = true }
+	friendzones = true, exploreCount = true,
+	-- (the spots you've gathered at: a herb never hides a vendor)
+	gather_herb = true, gather_ore = true, gather_fish = true }
 -- the townsfolk, by kind (Townsfolk.lua's keys); a kind not here: 43
 local FOLK = { innkeeper = 57, classTrainer = 56, ammo = 55, repair = 54, banker = 53,
 	auctioneer = 52, mailbox = 51, stable = 50, petTrainer = 49, profTrainer = 44, vendor = 42,

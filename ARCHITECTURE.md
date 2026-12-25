@@ -273,6 +273,10 @@ Fed the view (centre, half extents, zoom) on every pan and zoom (`S.SetView`):
   the estimate).
 - `Townsfolk.lua`: vendors, trainers, rares ... from Questie's NPC database at run time,
   built the first time a kind is turned on.
+- `Gathering.lua`: herbs, ore veins and fishing pools where you've gathered them (`OpenMapDB`, every character's;
+  nothing shipped). A gathering cast followed by loot from a world object marks where you stand. The game gives
+  every catch the bobber as its source, so a pool is one whose world tooltip showed from shortly before the cast on,
+  marked about where the bobber lands.
 - `Dungeons.lua`: the dungeon and raid entrances (`Data/Places.lua`; Stitch.lua's pin set asks
   `S.BuildDungeonPins`), each with its level range in the game's quest colours for you
   (`mod.LevelColor`, Extras.lua). Click one for Blizzard's map of it in the same window (several at

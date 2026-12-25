@@ -1,5 +1,15 @@
 # OpenMap changelog
 
+## Unreleased
+
+### New
+
+- **Herbs, ore veins and fishing pools where you've gathered them**: gather a herb or mine a vein and its
+  icon stays on the map, for all your characters. The game doesn't say when a catch came from a pool, so move the
+  mouse over the pool shortly before you cast, or while you fish: the pool is then marked about where your bobber
+  landed. Each of the three has its switch in the map's menu, under "Where you've gathered", and Alt-click deletes
+  a spot.
+
 ## v0.8.19.2 (2026-12-16)
 
 ### Fixed

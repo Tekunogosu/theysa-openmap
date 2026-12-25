@@ -56,6 +56,7 @@ AI coding agents: read [AGENTS.md](../AGENTS.md) too.
    python -P tools/offline-test/ownview.py  # the map in a fight on OpenMap's own frames: nothing of Blizzard's written, the view's maths, addons' icons across and back
    python -P tools/offline-test/declutter.py  # overlapping icons: townsfolk give way to the other icons, never to each other
    python -P tools/offline-test/questielayer.py  # Questie's icons from its one shared layer: asked through its API only, nothing of Questie's own touched
+   python -P tools/offline-test/gathering.py  # herbs, ore veins and fishing pools where you've gathered them: what counts as one, and where it goes
    python -P tools/offline-test/waypoint.py # Blizzard's own waypoint on the stitched map: on the zone under the cursor, followed (#19)
    python -P tools/offline-test/highlight.py  # the zone highlight on hover: kept with the cursor still, none when it's off, with the map underneath kept (WorldMap.lua)
    python -P tools/offline-test/warm.py     # keep-warm: the files held while the map is closed (Stitch.lua, Extras.lua)

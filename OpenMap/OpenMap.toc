@@ -92,6 +92,7 @@ Map\Flights.lua
 Map\Routes.lua
 Map\Explore.lua
 Map\Townsfolk.lua
+Map\Gathering.lua
 Map\Quests.lua
 Map\DungeonJournal.lua
 Map\Dungeons.lua

@@ -64,6 +64,7 @@ jobs:
       - run: python -P tools/offline-test/mappins.py
       - run: python -P tools/offline-test/declutter.py
       - run: python -P tools/offline-test/questielayer.py
+      - run: python -P tools/offline-test/gathering.py
       # (WoW Forever's own data: its combat list, caves, painted gaps, sea chart, places to explore and battleground maps)
       - if: matrix.client == 'forever'
         run: |
